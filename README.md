@@ -4,7 +4,7 @@ A human-approved, structured diagnostic loop for Bluetooth peripherals. First ta
 
 ## Setup on iPhone
 
-1. Extract this project's ZIP in Files, then copy the folder containing `hardware_lab.py`, `lab_core.py` and `lab_ble.py` into Pythonista's Documents. Open and run `hardware_lab.py`. Keep Pythonista visible and the phone awake during tests.
+1. Download [AI_Hardware_Lab.py](AI_Hardware_Lab.py) and open it in Pythonista. Run that one file; no sibling modules or ZIP extraction needed. Keep Pythonista visible and the phone awake during tests. Developers can alternatively use the modular source files; regenerate the standalone script with `python3 build_standalone.py` after any source changes.
 2. Tap **Set device UUID** and enter the iOS peripheral identifier observed on your phone. It is stored in the device Keychain, not in source or logs. If needed, first connect the headphones with nRF Connect as in the prior successful test.
 3. **Local baseline** → **Approve & run**. Review the JSON and tap Run read-only test. The agent discovers services and characteristics, including their properties, and saves the local, timestamped result.
 4. For autonomous coordination create a [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new) restricted to **hambonesoftware/AI-Hardware-Lab**, with repository Contents read/write and the smallest useful expiration. Do not share the token in chat. Tap **Set GitHub token** in the app and paste it there. Revoke the token at any time in GitHub settings. This action only stores the token in iOS Keychain.

@@ -32,3 +32,6 @@ The repo is public. Never include a phone-specific peripheral UUID, manufacturer
 
 ### Agent maintenance — v1.1
 Static API review identified blocking dialogs in main-thread button callbacks. Updated scheduling and cancellation handling without changing the diagnostic allowlist or pending plan. Host mock tests check the ordinary script entry point, approval/cancel, duplicate taps, stop/close and public upload consent; real Pythonista and BLE testing are still pending.
+
+### Standalone distribution — v1.1
+First phone launch showed a missing sibling module (lab_core), not a BLE failure. Generated a single script from unchanged modular sources; 34 desktop tests passed, including standalone launch with stubs and approval/cancellation cases. No hardware result yet.
