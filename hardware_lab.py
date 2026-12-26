@@ -5,6 +5,7 @@ import os
 import pathlib
 import tempfile
 import threading
+import traceback
 import uuid
 import ui
 import console
@@ -157,8 +158,14 @@ class Lab(ui.View):
             self.agent.start()
         except Exception as e:
             result.log('startup_error')
-            self.report('Startup error: '+type(e).__name__)
-            if self.agent and self.agent.active: self.agent.finish('error')
+            frames=traceback.extract_tb(e.__traceback__)
+            location=' > '.join(f.name+':'+str(f.lineno) for f in frames[-4:])
+            self.report('Startup error: '+type(e).__name__+': '+str(e)+'\n'+location)
+            if self.agent and self.agent.active:
+                try: self.agent.finish('error')
+                except Exception as cleanup:
+                    self.report('Cleanup error: '+type(cleanup).__name__)
+                    result.finish('error'); self.completed(result)
             else: result.finish('error'); self.completed(result)
 
     def stop(self,sender):

@@ -1,5 +1,7 @@
 """Run the generated distribution using the same host UI harness."""
 import ast
+import ctypes
+import types
 import importlib.util
 import pathlib
 import runpy
@@ -28,6 +30,7 @@ class StandaloneTests(harness.HardwareUITests):
         self.mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self.mod)
         self.mod.GitHub = self.h.FakeGitHub
+        self.native_ble = self.mod.BLE
         self.mod.BLE = self.h.modules['lab_ble'].BLE
         self.mod.OUTBOX = pathlib.Path(self.temp.name)
         self.app = self.mod.Lab()
@@ -52,6 +55,55 @@ class StandaloneTests(harness.HardwareUITests):
                          decode_packet(b'\x00\x01\x00\x00'))
         with self.assertRaises(ValueError):
             self.mod.validate(dict(self.mod.BASELINE, action='write'))
+
+    def test_pointer_keys(self):
+        for value in (42, ctypes.c_void_p(42), types.SimpleNamespace(ptr=42),
+                      types.SimpleNamespace(ptr=ctypes.c_void_p(42))):
+            self.assertEqual(self.mod.key(value),42)
+
+    def test_native_bridge_start_finish_with_integer_pointer(self):
+        released=[]
+        class Delegate:
+            ptr=42
+            def release(self): released.append('delegate')
+        class Central:
+            def initWithDelegate_queue_options_(self,delegate,queue,opts): return self
+            def state(self): return 0
+            def stopScan(self): pass
+            def setDelegate_(self,d): pass
+            def release(self): released.append('central')
+        self.mod.Delegate=types.SimpleNamespace(new=Delegate)
+        self.mod.Central=types.SimpleNamespace(alloc=Central)
+        self.mod.ui.delay=lambda fn,seconds: fn() if seconds==1 else None
+        result=self.mod.Result(self.mod.BASELINE)
+        outcomes=[]
+        agent=self.native_ble(result,self.h.saved['device_uuid'],outcomes.append,lambda line:None)
+        agent.start()
+        self.assertTrue(agent.active)
+        self.assertIs(self.mod._owners[42],agent)
+        agent.finish('stopped')
+        self.assertEqual(outcomes,[result])
+        self.assertNotIn(42,self.mod._owners)
+        self.assertEqual(released,['central','delegate'])
+
+    def test_startup_error_still_saves_result(self):
+        class BadDelegate:
+            ptr=42
+            def release(self): pass
+        class BadCentral:
+            def initWithDelegate_queue_options_(self,*a):
+                raise AttributeError('simulated missing method')
+        self.mod.Delegate=types.SimpleNamespace(new=BadDelegate)
+        self.mod.Central=types.SimpleNamespace(alloc=BadCentral)
+        self.mod.ui.delay=lambda fn,seconds: fn() if seconds==1 else None
+        self.mod.BLE=self.native_ble
+        self.click('Approve & run')
+        self.h.drain()
+        self.assertEqual('error',self.app.latest.data['status'])
+        self.assertIn('simulated missing method',self.app.logview.text)
+        self.assertTrue(self.app.allowed())
+        self.assertEqual(1,len(list(self.mod.OUTBOX.glob('*.json'))))
+        self.assertNotIn(42,self.mod._owners)
 
 if __name__ == '__main__':
     unittest.main()

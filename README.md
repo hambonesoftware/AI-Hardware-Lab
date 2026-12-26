@@ -1,4 +1,4 @@
-# AI Hardware Lab — Pythonista MVP v1.1
+# AI Hardware Lab — Pythonista MVP v1.2
 
 A human-approved, structured diagnostic loop for Bluetooth peripherals. First target: TOZO NC3. No vendor command transmission or firmware writes in v1.
 

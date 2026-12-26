@@ -8,14 +8,19 @@ load_framework('CoreBluetooth')
 Central=ObjCClass('CBCentralManager'); CBUUID=ObjCClass('CBUUID'); NSUUID=ObjCClass('NSUUID')
 _owners={}
 def key(obj):
+    # Pythonista bridge versions can expose integer or ctypes pointer values.
+    if isinstance(obj,int): return obj
+    if isinstance(obj,ctypes.c_void_p): return obj.value
     ptr=getattr(obj,'ptr',None)
-    return (ptr if ptr is not None else ObjCInstance(obj).ptr).value
+    if ptr is None: ptr=ObjCInstance(obj).ptr
+    return int(getattr(ptr,'value',ptr))
 def bridge(obj, method, *args):
     owner=_owners.get(key(obj))
     if owner and owner.active:
         try: getattr(owner,method)(*args)
-        except Exception:
-            owner.result.log('bridge_exception')
+        except Exception as exc:
+            owner.result.log('bridge_exception',error_type=type(exc).__name__)
+            owner.report('Callback error in '+method+': '+type(exc).__name__+': '+str(exc))
             owner.finish('error')
 def centralManagerDidUpdateState_(_self,_cmd,c): bridge(_self,'state',ObjCInstance(c))
 def centralManager_didDiscoverPeripheral_advertisementData_RSSI_(_self,_cmd,c,p,a,r):
@@ -41,7 +46,7 @@ class BLE:
     def __init__(self,result,device_uuid,finished,report):
         self.result=result; self.device_uuid=str(uuid.UUID(device_uuid)).upper()
         self.finished=finished; self.report=report; self.active=False
-        self.central=None; self.delegate=None; self.p=None; self.target_char=None
+        self.central=None; self.delegate=None; self.delegate_id=None; self.p=None; self.target_char=None
         self.pending=set(); self.attempt=0; self.stage=0; self.phase='idle'
     def log(self,event,**fields):
         self.result.log(event,**fields); self.report(event+' '+str(fields))
@@ -58,8 +63,12 @@ class BLE:
     @on_main_thread
     def start(self):
         self.active=True; self.phase='power'
-        self.delegate=Delegate.new(); _owners[key(self.delegate)]=self
-        self.central=Central.alloc().initWithDelegate_queue_(self.delegate,None)
+        self.report('Initializing Bluetooth delegate...')
+        self.delegate=Delegate.new()
+        self.delegate_id=key(self.delegate)
+        _owners[self.delegate_id]=self
+        self.report('Initializing central manager...')
+        self.central=Central.alloc().initWithDelegate_queue_options_(self.delegate,None,None)
         if self.phase=='power':
             self.timer(15,lambda:self.finish('bluetooth_unavailable'))
             if int(self.central.state())==5: self.state(self.central)
@@ -154,13 +163,19 @@ class BLE:
                 self.central.setDelegate_(None)
         except Exception: self.result.log('cleanup_error')
         finally:
-            if self.delegate is not None: _owners.pop(key(self.delegate),None)
-            if self.p is not None: self.p.release(); self.p=None
+            if self.delegate_id is not None: _owners.pop(self.delegate_id,None)
+            self.delegate_id=None
+            if self.p is not None:
+                try: self.p.release()
+                except Exception: self.result.log('cleanup_error')
+                self.p=None
             # defer release until the delegate callback stack unwinds
             central,delegate=self.central,self.delegate; self.central=None; self.delegate=None
             @on_main_thread
             def release():
-                if central is not None: central.release()
-                if delegate is not None: delegate.release()
-            ui.delay(release,1)
-            self.finished(self.result)
+                for obj in (central,delegate):
+                    if obj is not None:
+                        try: obj.release()
+                        except Exception: pass
+            try: ui.delay(release,1)
+            finally: self.finished(self.result)

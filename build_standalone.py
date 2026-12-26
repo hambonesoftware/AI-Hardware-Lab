@@ -5,7 +5,7 @@ ROOT = Path(__file__).resolve().parent
 OUTPUT = ROOT / 'AI_Hardware_Lab.py'
 
 def build():
-    chunks = ['"""AI Hardware Lab v1.1 — standalone Pythonista edition.\nGenerated from lab_core.py, lab_ble.py and hardware_lab.py.\nNo sibling files required. Vendor writes disabled.\n"""\n']
+    chunks = ['"""AI Hardware Lab v1.2 — standalone Pythonista edition.\nGenerated from lab_core.py, lab_ble.py and hardware_lab.py.\nNo sibling files required. Vendor writes disabled.\n"""\n']
     for name in ('lab_core.py', 'lab_ble.py', 'hardware_lab.py'):
         source = (ROOT / name).read_text(encoding='utf-8')
         lines = [line for line in source.splitlines()

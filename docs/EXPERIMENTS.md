@@ -35,3 +35,6 @@ Static API review identified blocking dialogs in main-thread button callbacks. U
 
 ### Standalone distribution — v1.1
 First phone launch showed a missing sibling module (lab_core), not a BLE failure. Generated a single script from unchanged modular sources; 34 desktop tests passed, including standalone launch with stubs and approval/cancellation cases. No hardware result yet.
+
+### NC3-001 phone attempt and v1.2
+User screenshot verified Pythonista UI launch, local device target saved, and startup AttributeError before any BLE state/enumeration. Exact failing line was not exposed; pointer conversion is a suspected cause. Changed pointer handling to accept ctypes and integer representations, used documented three-argument central initializer, hardened cleanup and added local startup details; no new vendor writes. 37 host tests passed including native bridge mocks. Retry pending.
