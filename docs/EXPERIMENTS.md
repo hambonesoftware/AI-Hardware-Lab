@@ -53,3 +53,6 @@ Verified from the operator's private on-device result screen; no raw result uplo
 | 86868686-8686-8686-8686-868686868686 | 97979797-9797-9797-9797-979797979797 | 24 (write, notify) |
 
 No dedicated smart-case service exposed by the connected peripheral. The proprietary service warrants research; properties alone do not establish its purpose. No writes or subscriptions to that service authorized. NC3-002 monitors documented B612 notifications for 45 seconds, no vendor packet, and the operator may open/close the case while maintaining the earbuds connection. No evidence yet about case pixel control. No screenshot, run identifier or precise timestamps reproduced publicly.
+
+### Proprietary UUID cross-check (research only)
+The same 8686 service and 9797 characteristic appear in a [reported EarFun Wave Pro GATT capture](https://discourse.nixos.org/t/bluetooth-headset-pairing-complete-on-pc-but-not-headset/59347), a headset without a charging-case display. This is comparative evidence that the pair is not unique to display-equipped products; it does not prove its function on NC3. Do not send any commands to this undocumented service. Continue with the documented B612 notification experiment.
