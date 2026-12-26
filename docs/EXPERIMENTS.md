@@ -6,11 +6,11 @@ User reported a successfully discovered B610 service with command B611 and notif
 
 | ID | Hypothesis / action | Status |
 |---|---|---|
-| NC3-001-enumerate | Enumerate all exposed GATT services and characteristics with properties. | Ready; hardware result pending. |
-| NC3-002-notifications | Passive B612 monitor for a bounded interval; no vendor packets. | Candidate after baseline. |
+| NC3-001-enumerate | Enumerate all exposed GATT services and characteristics with properties. | Complete; screenshot corroborates real phone enumeration. |
+| NC3-002-notifications | Passive B612 monitor for a bounded interval; no vendor packets. | Ready; 45-second approved notification-only test. |
 | NC3-003-case-scan | Compare case open/closed and buds inside/outside while observing case-specific advertising; no commands to a case. | Candidate; needs a new locally installed and approved scan capability. |
 
-No new hardware tests have been run. Log each processed result path, digest, observations and limitations here; do not overwrite past results. If an experiment result is incomplete, document the failure and test an evidence-based correction instead of claiming success.
+NC3-001 completed on physical hardware; no case-control claim. Log each processed result path, digest, observations and limitations here; do not overwrite past results. If an experiment result is incomplete, document the failure and test an evidence-based correction instead of claiming success.
 
 ## Pinned research
 
@@ -37,4 +37,19 @@ Static API review identified blocking dialogs in main-thread button callbacks. U
 First phone launch showed a missing sibling module (lab_core), not a BLE failure. Generated a single script from unchanged modular sources; 34 desktop tests passed, including standalone launch with stubs and approval/cancellation cases. No hardware result yet.
 
 ### NC3-001 phone attempt and v1.2
-User screenshot verified Pythonista UI launch, local device target saved, and startup AttributeError before any BLE state/enumeration. Exact failing line was not exposed; pointer conversion is a suspected cause. Changed pointer handling to accept ctypes and integer representations, used documented three-argument central initializer, hardened cleanup and added local startup details; no new vendor writes. 37 host tests passed including native bridge mocks. Retry pending.
+User screenshot verified Pythonista UI launch, local device target saved, and startup AttributeError before any BLE state/enumeration. Exact failing line was not exposed; pointer conversion is a suspected cause. Changed pointer handling to accept ctypes and integer representations, used documented three-argument central initializer, hardened cleanup and added local startup details; no new vendor writes. 37 host tests passed including native bridge mocks. Retry succeeded (see below).
+
+### NC3-001 device result (v1.2)
+Verified from the operator's private on-device result screen; no raw result uploaded yet. Bluetooth powered on (5), connection succeeded on attempt 1, discovery finished complete and a local result was saved. Observed services and characteristic property bitmasks:
+
+| Service | Characteristic | Properties (decimal) |
+|---|---|---:|
+| B610 | B612 | 16 (notify) |
+| B610 | B611 | 4 (write without response) |
+| B610 | B512 | 18 (read, notify) |
+| B610 | B511 | 28 (write without response, write, notify) |
+| B510 | B511 | 28 |
+| B510 | B512 | 18 |
+| 86868686-8686-8686-8686-868686868686 | 97979797-9797-9797-9797-979797979797 | 24 (write, notify) |
+
+No dedicated smart-case service exposed by the connected peripheral. The proprietary service warrants research; properties alone do not establish its purpose. No writes or subscriptions to that service authorized. NC3-002 monitors documented B612 notifications for 45 seconds, no vendor packet, and the operator may open/close the case while maintaining the earbuds connection. No evidence yet about case pixel control. No screenshot, run identifier or precise timestamps reproduced publicly.

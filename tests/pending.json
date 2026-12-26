@@ -1,1 +1,9 @@
-{"schema_version":1,"experiment_id":"NC3-001-enumerate","profile":"tozo-nc3","action":"enumerate"}
+{
+  "schema_version": 1,
+  "experiment_id": "NC3-002-notifications",
+  "profile": "tozo-nc3",
+  "action": "monitor_notifications",
+  "service": "B610",
+  "characteristic": "B612",
+  "duration_seconds": 45
+}
