@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.env
+*.token
+*.secret
+local_results/
+.DS_Store

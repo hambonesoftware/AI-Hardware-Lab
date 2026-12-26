@@ -1,0 +1,31 @@
+# TOZO NC3 experiment ledger
+
+## Evidence
+
+User reported a successfully discovered B610 service with command B611 and notification B612, plus B510 and an additional proprietary service. A dedicated smart-case service was not found. The observed product mark CB0D matches PairFree's app-derived TOZO NC3 entry (unified BLE stack, BES2600IHC3-4X). PairFree lists ANC, EQ and other earbuds features but **not case or wallpaper support** for both NC3 profiles. A separate smart-case service exists for other models: 000001ff-3c17-d293-8e48-14fe2e4da212. No known case-batch rows for the CB product are present in the pinned table. These are source-derived clues and user observations, not proof that the physical display is unprogrammable.
+
+| ID | Hypothesis / action | Status |
+|---|---|---|
+| NC3-001-enumerate | Enumerate all exposed GATT services and characteristics with properties. | Ready; hardware result pending. |
+| NC3-002-notifications | Passive B612 monitor for a bounded interval; no vendor packets. | Candidate after baseline. |
+| NC3-003-case-scan | Compare case open/closed and buds inside/outside while observing case-specific advertising; no commands to a case. | Candidate; needs a new locally installed and approved scan capability. |
+
+No new hardware tests have been run. Log each processed result path, digest, observations and limitations here; do not overwrite past results. If an experiment result is incomplete, document the failure and test an evidence-based correction instead of claiming success.
+
+## Pinned research
+
+- [PairFree TOZO protocol](https://github.com/Omega-Destroyer/PairFree/blob/62990bd4dc517e19bcc2064effc7c6f1b270fab6/docs/tozo/PROTOCOL.md)
+- [PairFree product command profiles](https://github.com/Omega-Destroyer/PairFree/blob/62990bd4dc517e19bcc2064effc7c6f1b270fab6/data/tozo/commands.json)
+- [PairFree product database](https://github.com/Omega-Destroyer/PairFree/blob/62990bd4dc517e19bcc2064effc7c6f1b270fab6/data/tozo/server_products.json)
+- [tozo-control code](https://github.com/GabriWar/tozo-control/blob/eb40bdf22203078aa635e8c61d960538f679cfab/tozo_control.py)
+- [CoreBluetooth characteristic discovery](https://developer.apple.com/documentation/corebluetooth/cbperipheral/discovercharacteristics(_:for:))
+- [Apple background restrictions](https://developer.apple.com/library/archive/documentation/NetworkingInternetWeb/Conceptual/CoreBluetooth_concepts/CoreBluetoothBackgroundProcessingForIOSApps/PerformingTasksWhileYourAppIsInTheBackground.html)
+- [Pythonista objc_util](https://omz-software.com/pythonista/docs-3.4/py3/ios/objc_util.html), [Pythonista cb](https://omz-software.com/pythonista/docs-3.4/py3/ios/cb.html)
+
+### Protocol candidates (research only, not execution instructions)
+
+The public reverse-engineering sources describe a unified frame with a group byte, command byte, length, payload and payload-only 8-bit checksum. The reported firmware and battery GETs are source-derived, but not validated on this physical NC3. Do not send them in phase 1. PairFree's smart-case clock sync is a write; not authorized. No firmware operations, fuzzing, settings changes or physical modifications. Correct Objective-C selector: discoverCharacteristics:forService:, Pythonista discoverCharacteristics_forService_(None, service).
+
+### Public data boundary
+
+The repo is public. Never include a phone-specific peripheral UUID, manufacturer address, precise timestamps, non-public device data, raw packet contents, token, or arbitrary log/error text. The local agent publishes only allowlisted diagnostic metadata after review. The user can share particular additional evidence privately if necessary, after reviewing it.
