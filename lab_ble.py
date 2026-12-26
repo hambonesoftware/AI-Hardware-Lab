@@ -51,6 +51,7 @@ class BLE:
         return self.p is not None and key(self.p)==key(p) and self.is_target(p)
     def timer(self,seconds,callback):
         self.stage+=1; stage=self.stage
+        @on_main_thread
         def tick():
             if self.active and stage==self.stage: callback()
         ui.delay(tick,seconds)
@@ -157,6 +158,7 @@ class BLE:
             if self.p is not None: self.p.release(); self.p=None
             # defer release until the delegate callback stack unwinds
             central,delegate=self.central,self.delegate; self.central=None; self.delegate=None
+            @on_main_thread
             def release():
                 if central is not None: central.release()
                 if delegate is not None: delegate.release()

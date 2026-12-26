@@ -20,11 +20,15 @@ class SafetyTests(unittest.TestCase):
         r.log('target_advertisement',rssi=-40,uuid='secret-id')
         r.log('startup_error',error_type='secret-token')
         r.finish('complete')
-        summary=str(public_summary(r))
-        for secret in ['DEADBEEF','secret-id','secret-token','timestamp','started_at','finished_at','-40','hex']:
-            if secret=='timestamp': continue # privacy notice includes keyword, never key
-            self.assertNotIn(secret,summary)
-        self.assertIn('packet_length',summary)
+        summary=public_summary(r)
+        self.assertEqual(summary['events'], [
+            {'event':'notification','service':'B610','characteristic':'B612','packet_length':4},
+            {'event':'target_advertisement'},
+            {'event':'startup_error'}])
+        self.assertNotIn('started_at',summary)
+        self.assertNotIn('finished_at',summary)
+        for secret in ['DEADBEEF','secret-id','secret-token']:
+            self.assertNotIn(secret,str(summary))
     def test_limit(self):
         r=Result(BASELINE)
         for _ in range(301): r.log('connected')

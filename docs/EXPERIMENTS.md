@@ -29,3 +29,6 @@ The public reverse-engineering sources describe a unified frame with a group byt
 ### Public data boundary
 
 The repo is public. Never include a phone-specific peripheral UUID, manufacturer address, precise timestamps, non-public device data, raw packet contents, token, or arbitrary log/error text. The local agent publishes only allowlisted diagnostic metadata after review. The user can share particular additional evidence privately if necessary, after reviewing it.
+
+### Agent maintenance — v1.1
+Static API review identified blocking dialogs in main-thread button callbacks. Updated scheduling and cancellation handling without changing the diagnostic allowlist or pending plan. Host mock tests check the ordinary script entry point, approval/cancel, duplicate taps, stop/close and public upload consent; real Pythonista and BLE testing are still pending.
